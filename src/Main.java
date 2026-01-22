@@ -47,9 +47,10 @@ public class Main {
     private static void dodajDrzavu() {
         DataSource dataSource = createDataSource();
 
-        try (Connection connection = dataSource.getConnection()) {
-
-            Statement stmt = connection.createStatement();
+        try (
+                Connection connection = dataSource.getConnection();
+                Statement stmt = connection.createStatement();
+        ) {
 
             System.out.println("Unesite naziv drzave koju zelite dodati: ");
             String novaDrzava = scanner.nextLine();
@@ -57,13 +58,10 @@ public class Main {
             int rowsAffected = stmt.executeUpdate("INSERT INTO Drzava VALUES ('" + novaDrzava + "')");
 
             if (rowsAffected == 1) {
-                System.out.println("Drzava uspješno dodana.");
+                System.out.println("Drzava " + novaDrzava + " uspješno dodana.");
             } else {
                 System.out.println("Upit nije bio uspjesan.");
             }
-
-            stmt.close();
-            connection.close();
 
         } catch (SQLException e) {
             System.out.println("Greska pri spajanju na bazu.");
@@ -77,13 +75,11 @@ public class Main {
 
         DataSource dataSource = createDataSource();
 
-        try (Connection connection = dataSource.getConnection()) {
-
-            System.out.println("Uspjesno ste spojeni na bazu! (Izmjeni drzavu)");
-            Statement stmt = connection.createStatement();
-
-            // ispis drzava
-            ResultSet resultSet = stmt.executeQuery("SELECT IDDrzava, Naziv FROM Drzava");
+        try (
+                Connection connection = dataSource.getConnection();
+                Statement stmt = connection.createStatement();
+                ResultSet resultSet = stmt.executeQuery("SELECT IDDrzava, Naziv FROM Drzava");
+        ) {
 
             while (resultSet.next()) {
                 System.out.printf("%d %s\n", resultSet.getInt("IDDrzava"), resultSet.getString("Naziv"));
@@ -93,24 +89,21 @@ public class Main {
             System.out.println("Unesite ID drzave koju zelite izmjeniti: ");
             int idDrzave = Integer.parseInt(scanner.nextLine());
 
+            if (idDrzave < 4) {
+                System.out.println("Neispravan unos. Unesite ID drzave veci od 3.");
+                return;
+            }
+
             System.out.println("Unesite naziv drzave za izmjenu: ");
             String izmjenjenaDrzava = scanner.nextLine();
 
-            if (idDrzave > 3) {
-                int rowsAffected = stmt.executeUpdate("UPDATE Drzava SET Naziv='" + izmjenjenaDrzava + "' WHERE IDDrzava=" + idDrzave);
+            int rowsAffected = stmt.executeUpdate("UPDATE Drzava SET Naziv='" + izmjenjenaDrzava + "' WHERE IDDrzava=" + idDrzave);
 
-                if (rowsAffected == 1) {
-                    System.out.println("Drzava s ID-em " + idDrzave + " uspješno izmjenjena u " + izmjenjenaDrzava + ".");
-                } else {
-                    System.out.println("Upit nije bio uspjesan.");
-                }
+            if (rowsAffected == 1) {
+                System.out.println("Drzava s ID-em " + idDrzave + " uspješno izmjenjena u " + izmjenjenaDrzava + ".");
             } else {
-                System.out.println("Neispravan unos. Unesite ID drzave veci od 3.");
+                System.out.println("Upit nije bio uspjesan.");
             }
-
-            resultSet.close();
-            stmt.close();
-            connection.close();
 
         } catch (SQLException e) {
             System.out.println("Greska pri spajanju na bazu.");
@@ -122,13 +115,10 @@ public class Main {
     private static void izbrisiDrzavu() {
         DataSource dataSource = createDataSource();
 
-        try (Connection connection = dataSource.getConnection()) {
-
-            System.out.println("Uspjesno ste spojeni na bazu! (Izbrisi drzavu)");
-            Statement stmt = connection.createStatement();
-
-            // ispis drzava
-            ResultSet resultSet = stmt.executeQuery("SELECT IDDrzava, Naziv FROM Drzava");
+        try (Connection connection = dataSource.getConnection();
+             Statement stmt = connection.createStatement();
+             ResultSet resultSet = stmt.executeQuery("SELECT IDDrzava, Naziv FROM Drzava");
+        ) {
 
             while (resultSet.next()) {
                 System.out.printf("%d %s\n", resultSet.getInt("IDDrzava"), resultSet.getString("Naziv"));
@@ -138,20 +128,17 @@ public class Main {
             System.out.println("Unesite ID drzave koju zelite izbrisati: ");
             int idDrzave = Integer.parseInt(scanner.nextLine());
 
-            if (idDrzave > 3) {
-                int rowsAffected = stmt.executeUpdate("DELETE FROM Drzava WHERE IDDrzava=" + idDrzave);
-                if (rowsAffected == 1) {
-                    System.out.println("Drzava s ID-em " + idDrzave + " uspješno izbrisana.");
-                } else {
-                    System.out.println("Upit nije bio uspjesan.");
-                }
-            } else {
+            if (idDrzave < 4) {
                 System.out.println("Neispravan unos. Unesite ID drzave veci od 3.");
+                return;
             }
 
-            resultSet.close();
-            stmt.close();
-            connection.close();
+            int rowsAffected = stmt.executeUpdate("DELETE FROM Drzava WHERE IDDrzava=" + idDrzave);
+            if (rowsAffected == 1) {
+                System.out.println("Drzava s ID-em " + idDrzave + " uspješno izbrisana.");
+            } else {
+                System.out.println("Upit nije bio uspjesan.");
+            }
 
         } catch (SQLException e) {
             System.out.println("Greska pri spajanju na bazu.");
@@ -164,20 +151,14 @@ public class Main {
     private static void prikaziSveDrzave() {
         DataSource dataSource = createDataSource();
 
-        try (Connection connection = dataSource.getConnection()) {
-
-            System.out.println("Uspjesno ste spojeni na bazu! (Prikazi sve drzave)");
-            Statement stmt = connection.createStatement();
-
-            ResultSet resultSet = stmt.executeQuery("SELECT IDDrzava, Naziv FROM Drzava ORDER BY Naziv");
+        try (Connection connection = dataSource.getConnection();
+             Statement stmt = connection.createStatement();
+             ResultSet resultSet = stmt.executeQuery("SELECT IDDrzava, Naziv FROM Drzava ORDER BY Naziv");
+        ) {
 
             while (resultSet.next()) {
                 System.out.printf("%d %s\n", resultSet.getInt("IDDrzava"), resultSet.getString("Naziv"));
             }
-
-            resultSet.close();
-            stmt.close();
-            connection.close();
 
         } catch (SQLException e) {
             System.out.println("Greska pri spajanju na bazu.");
